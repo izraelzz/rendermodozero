@@ -2,6 +2,8 @@ const express = require("express");
 
 require("dotenv").config();
 
+const { Pool } = require("pg");
+
 const app = express();
 
 const PORT = process.env.PORT || 3000;
@@ -9,6 +11,16 @@ const PORT = process.env.PORT || 3000;
 const message =
     process.env.MESSAGE ||
     "Deploy funcionando!";
+
+    // conexão PostgreSQL
+const { Pool } = require("pg");
+
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false
+    }
+});
 
 app.get("/", (req, res) => {
     res.send(`
@@ -22,6 +34,22 @@ app.get("/api", (req, res) => {
         mensagem: "API funcionando",
         status: "online"
     });
+});
+
+// rota banco de dados
+app.get("/database", async (req, res) => {
+    try {
+        const result = await pool.query("SELECT NOW()");
+
+        res.json({
+            status: "Banco conectado",
+            horario: result.rows[0]
+        });
+    } catch (error) {
+        res.status(500).json({
+            erro: error.message
+        });
+    }
 });
 
 app.listen(PORT, () => {
